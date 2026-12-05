@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportQuiz</title>
+<style>
+:root{--bg:#EFE6D8;--fg:#3B2A20;--muted:#6B5A4C;--line:#8A7A6C;--accent:#173B2C;--pbg:#173B2C;--pfg:#FFFFFF}
+:root[data-theme="dark"]{--bg:#08080C;--fg:#FFFFFF;--muted:#B4B4BC;--line:#8C8C96;--accent:#C8F432;--pbg:#C8F432;--pfg:#08080C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:420px;margin:0 auto;padding:32px 24px 40px;min-height:100vh;display:flex;flex-direction:column;gap:24px}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0}
+h1{font-size:36px;line-height:1.15}
+h2{font-size:26px;line-height:1.2}
+p{margin:0}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.btn{height:56px;width:100%;border:0;border-radius:12px;background:var(--pbg);color:var(--pfg);font-size:18px}
+.btn-2{height:56px;width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--fg);font-size:18px}
+.btn-eye{height:48px;width:96px;flex:none;box-sizing:border-box;padding:0;border:1px solid var(--fg);border-radius:12px;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;gap:8px}
+.badge{height:48px;width:96px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-weight:500;font-size:15px}
+.row{border-bottom:1px solid var(--line);padding-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lbl{font-size:14px;color:var(--muted)}
+.val{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.3}
+.val.hidden{font-family:inherit;font-size:18px;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle{display:inline-flex;padding:4px;gap:4px;border:1px solid var(--line);border-radius:999px;flex:none}
+.toggle button{height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--fg);font-size:15px}
+.toggle button[aria-pressed="true"]{background:var(--pbg);color:var(--pfg)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar>div{height:4px;background:var(--accent)}
+input{height:68px;width:100%;box-sizing:border-box;border:2px solid var(--accent);border-radius:14px;padding:0 18px;font-size:20px;font-family:inherit;background:transparent;color:var(--fg)}
+.label-big{font-family:Georgia,'Times New Roman',serif;font-size:26px;color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.link{background:none;border:0;color:var(--fg);text-decoration:underline;text-underline-offset:4px;padding:8px 0;font-size:16px;align-self:flex-start}
+.msg{min-height:26px;font-size:16px}
+.msg.ok{color:var(--accent);font-weight:500}
+.spacer{margin-top:auto}
+.list{display:flex;flex-direction:column}
+.list>div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+.list>div:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const RAW = /*__DATA__*/[["Manuel Neuer", "Bayern München", "Torwart", 2800000, "Deutschland", 193], ["Mario Götze", "Eintracht Frankfurt", "Mittelfeld", 1800000, "Deutschland", 176], ["Rani Khedira", "1. FC Union Berlin", "Mittelfeld", 2400000, "Tunesien", 188], ["Michael Gregoritsch", "FC Augsburg", "Sturm", 1800000, "Österreich", 193], ["Serge Gnabry", "Bayern München", "Sturm", 4200000, "Deutschland", 176], ["Kevin Stöger", "Bor. Mönchengladbach", "Mittelfeld", 1700000, "Österreich", 175], ["Jonathan Tah", "Bayern München", "Abwehr", 4300000, "Deutschland", 194], ["Harry Kane", "Bayern München", "Sturm", 10000000, "England", 188], ["Benjamin Henrichs", "RB Leipzig", "Abwehr", 1600000, "Deutschland", 182], ["Joshua Kimmich", "Bayern München", "Mittelfeld", 5500000, "Deutschland", 176], ["Marcel Sabitzer", "Borussia Dortmund", "Mittelfeld", 2500000, "Österreich", 177], ["Jordan Torunarigha", "Hamburger SV", "Abwehr", 1700000, "Nigeria", 189], ["Yussuf Poulsen", "Hamburger SV", "Sturm", 1600000, "Dänemark", 193], ["Marvin Friedrich", "1. FC Union Berlin", "Abwehr", 1600000, "Deutschland", 193], ["Atakan Karazor", "VfB Stuttgart", "Mittelfeld", 2200000, "Türkei", 190], ["Nadiem Amiri", "1. FSV Mainz 05", "Mittelfeld", 4200000, "Deutschland", 180], ["Grischa Prömel", "VfB Stuttgart", "Mittelfeld", 3400000, "Deutschland", 182], ["Chris Führich", "VfB Stuttgart", "Mittelfeld", 3800000, "Deutschland", 178], ["Vladimir Coufal", "TSG Hoffenheim", "Abwehr", 3200000, "Tschechien", 179], ["Florian Neuhaus", "Bor. Mönchengladbach", "Mittelfeld", 1400000, "Deutschland", 185], ["Robin Koch", "Eintracht Frankfurt", "Abwehr", 2500000, "Deutschland", 190], ["Konrad Laimer", "Bayern München", "Abwehr", 4000000, "Österreich", 180], ["Jeff Chabot", "VfB Stuttgart", "Abwehr", 3600000, "Deutschland", 194], ["Patrik Schick", "Bayer 04 Leverkusen", "Sturm", 4500000, "Tschechien", 191], ["Phillip Tietz", "1. FSV Mainz 05", "Sturm", 2000000, "Deutschland", 190], ["Linton Maina", "1. FC Köln", "Mittelfeld", 1500000, "Deutschland", 173], ["Sheraldo Becker", "1. FSV Mainz 05", "Sturm", 2600000, "Suriname", 180], ["Kevin Diks", "Bor. Mönchengladbach", "Abwehr", 2400000, "Indonesien", 186], ["Gregor Kobel", "Borussia Dortmund", "Torwart", 3600000, "Schweiz", 193], ["Ermedin Demirovic", "VfB Stuttgart", "Sturm", 4000000, "Bosnien und Herzegowina", 184], ["David Raum", "RB Leipzig", "Abwehr", 3500000, "Deutschland", 180], ["Jae-Sung Lee", "1. FSV Mainz 05", "Mittelfeld", 2300000, "Südkorea", 180], ["Deniz Undav", "VfB Stuttgart", "Sturm", 6000000, "Deutschland", 179], ["Dayot Upamecano", "Bayern München", "Abwehr", 3800000, "Frankreich", 185], ["Jonathan Burkardt", "Eintracht Frankfurt", "Sturm", 4000000, "Deutschland", 181], ["Aleix Garcia", "Bayer 04 Leverkusen", "Mittelfeld", 4000000, "Spanien", 173], ["Serhou Guirassy", "Borussia Dortmund", "Sturm", 5000000, "Guinea", 187], ["Ramy Bensebaini", "Borussia Dortmund", "Abwehr", 3000000, "Algerien", 186], ["Ridle Baku", "RB Leipzig", "Abwehr", 2600000, "Deutschland", 176], ["Marco Friedl", "Werder Bremen", "Abwehr", 2600000, "Österreich", 187], ["Robin Gosens", "FC Schalke 04", "Abwehr", 2200000, "Deutschland", 183], ["Christopher Nkunku", "RB Leipzig", "Sturm", 4700000, "Frankreich", 177], ["Steffen Tigges", "SC Paderborn 07", "Sturm", 1400000, "Deutschland", 195], ["Oliver Burke", "1. FC Union Berlin", "Sturm", 1600000, "Schottland", 188], ["Tom Krauß", "1. FC Köln", "Mittelfeld", 1800000, "Deutschland", 182], ["Bakery Jatta", "Hamburger SV", "Mittelfeld", 1400000, "Gambia", 184], ["Felix Agu", "Werder Bremen", "Abwehr", 1500000, "Nigeria", 180], ["Nico Schlotterbeck", "Borussia Dortmund", "Abwehr", 3500000, "Deutschland", 191], ["Emmanuel Latte Lath", "1. FC Union Berlin", "Sturm", 1500000, "Elfenbeinküste", 180], ["Alexis Claude-Maurice", "FC Augsburg", "Mittelfeld", 2800000, "Frankreich", 174], ["Ransford Königsdörffer", "1. FSV Mainz 05", "Sturm", 1800000, "Ghana", 182], ["Alphonso Davies", "Bayern München", "Abwehr", 3000000, "Kanada", 185], ["Ragnar Ache", "1. FC Köln", "Sturm", 3000000, "Deutschland", 182], ["Josha Vagnoman", "VfB Stuttgart", "Abwehr", 1800000, "Deutschland", 186], ["Anthony Caci", "1. FSV Mainz 05", "Abwehr", 2200000, "Frankreich", 184], ["Paul Nebel", "1. FSV Mainz 05", "Mittelfeld", 3000000, "Deutschland", 169], ["Ozan Kabak", "TSG Hoffenheim", "Abwehr", 2300000, "Türkei", 185], ["Nikola Katic", "FC Schalke 04", "Abwehr", 1800000, "Bosnien und Herzegowina", 194], ["Dejan Ljubicic", "FC Schalke 04", "Mittelfeld", 1900000, "Österreich", 186], ["Moussa Sylla", "FC Schalke 04", "Sturm", 1800000, "Mali", 181], ["Josip Stanisic", "Bayern München", "Abwehr", 3500000, "Kroatien", 186], ["Ritsu Doan", "Eintracht Frankfurt", "Mittelfeld", 3300000, "Japan", 172], ["Lukas Petkov", "SV Elversberg", "Mittelfeld", 2000000, "Bulgarien", 183], ["Ludovit Reis", "Werder Bremen", "Mittelfeld", 1800000, "Niederlande", 178], ["Angelo Stiller", "VfB Stuttgart", "Mittelfeld", 4000000, "Deutschland", 183], ["Laurin Curda", "SC Paderborn 07", "Mittelfeld", 1800000, "Deutschland", 181], ["Julian Ryerson", "Borussia Dortmund", "Abwehr", 3200000, "Norwegen", 183], ["Rocco Reitz", "RB Leipzig", "Mittelfeld", 2500000, "Deutschland", 175], ["Adam Hlozek", "TSG Hoffenheim", "Sturm", 2200000, "Tschechien", 186], ["Albert Sambi Lokonga", "Hamburger SV", "Mittelfeld", 2500000, "Belgien", 183], ["Jamie Leweling", "VfB Stuttgart", "Mittelfeld", 4000000, "Deutschland", 184], ["Moussa Diaby", "Bayer 04 Leverkusen", "Sturm", 3800000, "Frankreich", 170], ["Hiroki Ito", "Bayern München", "Abwehr", 2200000, "Japan", 188], ["Felix Nmecha", "Borussia Dortmund", "Mittelfeld", 3800000, "Deutschland", 190], ["Jamal Musiala", "Bayern München", "Mittelfeld", 4500000, "Deutschland", 184], ["Yannik Engelhardt", "SC Freiburg", "Mittelfeld", 2000000, "Deutschland", 184], ["Tim Lemperle", "TSG Hoffenheim", "Sturm", 3000000, "Deutschland", 186], ["Jens Castrop", "Bor. Mönchengladbach", "Mittelfeld", 1700000, "Südkorea", 177], ["Han-Noah Massengo", "FC Augsburg", "Mittelfeld", 2000000, "Republik Kongo", 175], ["Facundo Medina", "Bayer 04 Leverkusen", "Abwehr", 2600000, "Argentinien", 184], ["Edmond Tapsoba", "Bayer 04 Leverkusen", "Abwehr", 3500000, "Burkina Faso", 193], ["Maximilian Beier", "Borussia Dortmund", "Sturm", 3600000, "Deutschland", 183], ["Igor Matanovic", "SC Freiburg", "Sturm", 3000000, "Kroatien", 197], ["Luis Diaz", "Bayern München", "Sturm", 7000000, "Kolumbien", 178], ["Nicolas Capaldo", "Hamburger SV", "Abwehr", 2200000, "Argentinien", 178], ["Fabio Silva", "Borussia Dortmund", "Sturm", 2500000, "Portugal", 185], ["Tiago Tomas", "VfB Stuttgart", "Mittelfeld", 1800000, "Portugal", 180], ["Chrislain Matsima", "FC Augsburg", "Abwehr", 2300000, "Frankreich", 192], ["Adil Aouchiche", "FC Schalke 04", "Mittelfeld", 2300000, "Algerien", 181], ["Isak Bergmann Johannesson", "1. FC Köln", "Mittelfeld", 1800000, "Island", 180], ["Jens Stage", "Werder Bremen", "Mittelfeld", 3600000, "Dänemark", 187], ["Ansgar Knauff", "Eintracht Frankfurt", "Mittelfeld", 1800000, "Deutschland", 180], ["Justin Njinmah", "Werder Bremen", "Sturm", 1700000, "Deutschland", 185], ["Fisnik Asllani", "TSG Hoffenheim", "Sturm", 5000000, "Kosovo", 191], ["Eren Dinkci", "Werder Bremen", "Mittelfeld", 1500000, "Türkei", 188], ["Anton Kade", "FC Augsburg", "Mittelfeld", 2400000, "Deutschland", 179], ["Terem Moffi", "Hamburger SV", "Sturm", 2000000, "Nigeria", 188], ["Olivier Deman", "Werder Bremen", "Abwehr", 1700000, "Belgien", 181], ["Jonas Urbig", "Bayern München", "Torwart", 2000000, "Deutschland", 189], ["Ezequiel Fernandez", "Bayer 04 Leverkusen", "Mittelfeld", 2200000, "Argentinien", 178], ["Michael Olise", "Bayern München", "Sturm", 8500000, "Frankreich", 184], ["Yuito Suzuki", "SC Freiburg", "Mittelfeld", 2500000, "Japan", 175], ["Marco Grüll", "Werder Bremen", "Sturm", 1600000, "Österreich", 182], ["Nathaniel Brown", "Bayern München", "Abwehr", 3600000, "Deutschland", 179], ["Tim Oermann", "Bayer 04 Leverkusen", "Abwehr", 1600000, "Deutschland", 187], ["Soufiane El-Faouzi", "FC Schalke 04", "Mittelfeld", 2200000, "Marokko", 178], ["Albian Hajdari", "TSG Hoffenheim", "Abwehr", 2400000, "Kosovo", 189], ["Derry Scherhant", "SC Freiburg", "Sturm", 1800000, "Deutschland", 184], ["Fabian Rieder", "FC Augsburg", "Mittelfeld", 2400000, "Schweiz", 181], ["Ismael Saibari", "Bayern München", "Sturm", 4500000, "Marokko", 185], ["Dennis Seimen", "VfB Stuttgart", "Torwart", 2600000, "Deutschland", 191], ["Tom Bischof", "Bayern München", "Mittelfeld", 3200000, "Deutschland", 180], ["Dzenan Pejcinovic", "VfB Stuttgart", "Sturm", 3200000, "Deutschland", 188], ["Lukas Ullrich", "Bor. Mönchengladbach", "Abwehr", 1400000, "Deutschland", 177], ["Victor Boniface", "Bayer 04 Leverkusen", "Sturm", 2000000, "Nigeria", 193], ["Giannis Konstantelias", "Borussia Dortmund", "Mittelfeld", 3000000, "Griechenland", 178], ["Zeno van den Bosch", "1. FC Union Berlin", "Abwehr", 1800000, "Belgien", 191], ["Carney Chukwuemeka", "Borussia Dortmund", "Mittelfeld", 2200000, "Österreich", 185], ["Daniel Svensson", "Borussia Dortmund", "Abwehr", 2600000, "Schweden", 183], ["Tom Rothe", "1. FC Union Berlin", "Abwehr", 1500000, "Deutschland", 192], ["Alexander Prass", "TSG Hoffenheim", "Mittelfeld", 1900000, "Österreich", 180], ["Raphael Onyedika", "Eintracht Frankfurt", "Mittelfeld", 2300000, "Nigeria", 184], ["Leopold Querfeld", "1. FC Union Berlin", "Abwehr", 2000000, "Österreich", 190], ["Aleksandar Pavlovic", "Bayern München", "Mittelfeld", 3500000, "Deutschland", 186], ["Mert Kömür", "FC Augsburg", "Mittelfeld", 1700000, "Deutschland", 183], ["Noel Aseko", "Eintracht Frankfurt", "Mittelfeld", 2200000, "Deutschland", 178], ["Antonio Nusa", "RB Leipzig", "Sturm", 3800000, "Norwegen", 180], ["Assan Ouedraogo", "RB Leipzig", "Mittelfeld", 3000000, "Deutschland", 192], ["Ayoube Amaimouni-Echghouyab", "Eintracht Frankfurt", "Mittelfeld", 1600000, "Marokko", 178], ["Finn Jeltsch", "VfB Stuttgart", "Abwehr", 2200000, "Deutschland", 188], ["Jobe Bellingham", "Borussia Dortmund", "Mittelfeld", 2700000, "England", 191], ["Elias Baum", "Eintracht Frankfurt", "Abwehr", 1700000, "Deutschland", 180], ["Rodrigo Ribeiro", "FC Augsburg", "Sturm", 1500000, "Portugal", 185], ["Luca Jaquez", "VfB Stuttgart", "Abwehr", 1600000, "Schweiz", 187], ["Jarell Quansah", "Bayer 04 Leverkusen", "Abwehr", 3200000, "England", 190], ["Berkay Yilmaz", "SC Freiburg", "Abwehr", 1700000, "Türkei", 182], ["David Mokwa", "SV Elversberg", "Sturm", 1600000, "Frankreich", 181], ["Bilal El Khannouss", "VfB Stuttgart", "Mittelfeld", 3000000, "Marokko", 180], ["Mertcan Ayhan", "FC Schalke 04", "Abwehr", 1600000, "Türkei", 190], ["Can Uzun", "Eintracht Frankfurt", "Mittelfeld", 3500000, "Türkei", 186], ["Fares Chaibi", "Eintracht Frankfurt", "Mittelfeld", 1800000, "Algerien", 183], ["Ibrahim Maza", "Bayer 04 Leverkusen", "Mittelfeld", 3800000, "Algerien", 181], ["Eliesse Ben Seghir", "Bayer 04 Leverkusen", "Sturm", 1800000, "Marokko", 178], ["Bruno Ogbus", "SC Freiburg", "Abwehr", 1700000, "Schweiz", 188], ["Ethan Nwaneri", "Borussia Dortmund", "Mittelfeld", 2400000, "England", 176], ["Montrell Culbreath", "Bayer 04 Leverkusen", "Mittelfeld", 1700000, "Deutschland", 172], ["Mikey Moore", "1. FC Köln", "Mittelfeld", 2000000, "England", 180], ["Kaishu Sano", "1. FSV Mainz 05", "Mittelfeld", 3400000, "Japan", 176], ["Cole Campbell", "SV Elversberg", "Mittelfeld", 1500000, "USA", 170], ["Younes Ebnoutalib", "Eintracht Frankfurt", "Sturm", 2200000, "Deutschland", 191], ["Lennart Karl", "Bayern München", "Mittelfeld", 3300000, "Deutschland", 168], ["Leon Avdullahu", "TSG Hoffenheim", "Mittelfeld", 3200000, "Kosovo", 185], ["Joane Gadou", "Borussia Dortmund", "Abwehr", 2300000, "Frankreich", 195], ["Tidiam Gomis", "RB Leipzig", "Sturm", 1700000, "Frankreich", 183], ["Andrija Maksimovic", "RB Leipzig", "Mittelfeld", 1400000, "Serbien", 182], ["Salim Musah", "Werder Bremen", "Sturm", 1400000, "Deutschland", 198], ["Cajetan Lenz", "TSG Hoffenheim", "Mittelfeld", 1600000, "Deutschland", 190], ["Zakaria El Ouahdi", "Hamburger SV", "Abwehr", 1800000, "Marokko", 172], ["Said El Mala", "1. FC Köln", "Mittelfeld", 4200000, "Deutschland", 185], ["Chuki", "Werder Bremen", "Mittelfeld", 2000000, "Spanien", 176], ["Konstantinos Karetsas", "Borussia Dortmund", "Mittelfeld", 2600000, "Griechenland", 171], ["Jahmai Simpson-Pusey", "1. FC Köln", "Abwehr", 2200000, "England", 187], ["Luca Reggiani", "Borussia Dortmund", "Abwehr", 1400000, "Italien", 192], ["Kacper Potulski", "1. FSV Mainz 05", "Abwehr", 1600000, "Polen", 195], ["Kennet Eichhorn", "Bayer 04 Leverkusen", "Mittelfeld", 1800000, "Deutschland", 186], ["Samuele Inacio", "Borussia Dortmund", "Sturm", 1800000, "Italien", 175], ["Cyriaque Irié", "SC Freiburg", "Sturm", 1500000, "Burkina Faso", 184], ["Reigan Heskey", "1. FC Köln", "Mittelfeld", 1400000, "England", 184], ["Otavio", "Eintracht Frankfurt", "Abwehr", 1800000, "Brasilien", 193], ["Bara Sapoko Ndiaye", "Bayern München", "Mittelfeld", 1800000, "Senegal", 180]];
+const PLAYERS = RAW.map(r => ({ name: r[0], verein: r[1], position: r[2], marktwert: r[3], nationalitaet: r[4], groesse: r[5], nach: r[0].split(' ').slice(-1)[0] }));
+const CLUES = [['verein','Verein'],['position','Position'],['marktwert','Marktwert'],['groesse','Größe'],['nationalitaet','Nationalität']];
+const ROUNDS = 10;
+const STEP = 20;
+const MAX_PER_Q = 100;
+
+const ICON_EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const ICON_DOWN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>';
+
+const state = { screen: 'start', theme: 'light', players: [], idx: 0, score: 0, revealed: {}, results: [], last: null, feedback: '', feedbackOk: false, draft: '', rules: false };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').toLowerCase().replace(/[^a-z]/g, ''); }
+function pointsFor(n) { return Math.max(0, MAX_PER_Q - STEP * n); }
+function revealCount() { return Object.keys(state.revealed).filter(k => k !== 'verein').length; }
+function currentPlayer() { return state.players[state.idx]; }
+function fmtMarkt(v) { return (v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio. €'; }
+function clueValue(p, key) {
+  if (key === 'marktwert') return fmtMarkt(p.marktwert);
+  if (key === 'groesse') return p.groesse + ' cm';
+  return esc(p[key]);
+}
+
+function startGame() {
+  const pool = PLAYERS.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  Object.assign(state, { screen: 'q', players: pool.slice(0, ROUNDS), idx: 0, score: 0, results: [], last: null });
+  resetQuestion();
+}
+function resetQuestion() { state.revealed = { verein: true };state.feedback = ''; state.feedbackOk = false; state.draft = ''; }
+
+function reveal(key) {
+  if (state.revealed[key]) return;
+  state.revealed[key] = true;
+  state.feedback = ''; render();
+}
+
+function guess() {
+  const v = state.draft.trim();
+  if (!v) { state.feedback = 'Bitte gib einen Namen ein.'; state.feedbackOk = false; return render(true); }
+  const p = currentPlayer();
+  const g = norm(v);
+  if (g && (g === norm(p.name) || g === norm(p.nach))) {
+    const pts = pointsFor(revealCount());
+    state.score += pts;
+    state.results.push({ name: p.name, pts, correct: true });
+    state.last = { name: p.name, pts, correct: true };
+    state.screen = 'solved';
+    render();
+  } else {
+    state.feedback = 'Leider nicht richtig. Versuch es noch einmal.';
+    state.feedbackOk = false;
+    render(true);
+  }
+}
+
+function giveUp() {
+  const p = currentPlayer();
+  state.results.push({ name: p.name, pts: 0, correct: false });
+  state.last = { name: p.name, pts: 0, correct: false };
+  state.screen = 'solved';
+  render();
+}
+
+function next() {
+  state.idx++;
+  if (state.idx >= ROUNDS) { state.screen = 'end'; }
+  else { state.screen = 'q'; resetQuestion(); }
+  render();
+}
+
+function themeToggle() {
+  const d = state.theme === 'dark';
+  return '<div class="toggle" role="group" aria-label="Farbmodus">' +
+    '<button aria-pressed="' + (!d) + '" data-act="theme-light">Hell</button>' +
+    '<button aria-pressed="' + d + '" data-act="theme-dark">Dunkel</button></div>';
+}
+
+function viewStart() {
+  return '<div class="top"><span class="lbl">Bundesliga-Quiz</span>' + themeToggle() + '</div>' +
+    '<div class="stack"><h1>SportQuiz</h1>' +
+    '<p class="muted">Errate Fußballspieler der Bundesliga anhand von Hinweisen. Der Verein wird dir sofort gezeigt. Jeder weitere aufgedeckte Hinweis kostet 20 Punkte.</p></div>' +
+    '<div class="list"><div><span>Kategorie</span><span>Bundesliga-Spieler</span></div><div><span>Fragen</span><span>' + ROUNDS + '</span></div><div><span>Spieler im Pool</span><span>' + PLAYERS.length + '</span></div></div>' +
+    '<div class="stack"><span class="lbl">Punkte pro Frage</span><div class="list"><div><span>0 Hinweise</span><span>100</span></div><div><span>1 Hinweis</span><span>80</span></div><div><span>2 Hinweise</span><span>60</span></div><div><span>3 Hinweise</span><span>40</span></div><div><span>4 Hinweise</span><span>20</span></div><div><span>5 Hinweise</span><span>0</span></div></div></div>' +
+    '<div class="spacer stack"><button class="btn" data-act="start">Quiz starten</button></div>';
+}
+
+function viewQuestion() {
+  const p = currentPlayer();
+  const n = revealCount();
+  const rows = CLUES.map(([key, label]) => {
+    if (state.revealed[key]) {
+      return '<div class="row"><div class="stack" style="gap:4px"><span class="lbl">' + label + '</span><span class="val">' + clueValue(p, key) + '</span></div>' +
+        (key === 'verein' ? '<span class="badge"></span>' : '<span class="badge" aria-label="Abzug 20 Punkte berücksichtigt">' + ICON_CHECK + '−20</span>') + '</div>';
+    }
+    return '<div class="row"><div class="stack" style="gap:4px"><span class="lbl">' + label + '</span><span class="val hidden">Verdeckt</span></div>' +
+      '<button class="btn-eye" data-act="reveal" data-key="' + key + '" aria-label="' + label + ' aufdecken, kostet 20 Punkte">' + ICON_EYE + '<span style="font-size:15px;color:var(--accent);font-weight:500">−20</span></button></div>';
+  }).join('');
+  const fb = state.feedback ? '<span class="' + (state.feedbackOk ? 'ok' : '') + '">' + esc(state.feedback) + '</span>' : '';
+  return '<div class="top"><div class="stack" style="gap:2px"><span class="muted">Frage ' + (state.idx + 1) + ' von ' + ROUNDS + '</span>' +
+    '<span style="font-size:18px;display:flex;align-items:center;gap:8px">' + pointsFor(n) + ' Punkte ' + ICON_DOWN + '</span></div>' + themeToggle() + '</div>' +
+    '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + ROUNDS + '" aria-valuenow="' + (state.idx + 1) + '" aria-label="Fortschritt"><div style="width:' + ((state.idx + 1) / ROUNDS * 100) + '%"></div></div>' +
+    '<div class="stack" style="gap:16px">' + rows + '</div>' +
+    '<div class="msg" aria-live="polite">' + fb + '</div>' +
+    '<div class="spacer stack"><label class="label-big" for="raten">Um wen geht es?</label>' +
+    '<input id="raten" autocomplete="off" placeholder="Vorname Nachname" value="' + esc(state.draft) + '">' +
+    '<button class="btn" data-act="guess">Raten</button>' +
+    '<button class="link" data-act="giveup">Lösung zeigen</button></div>';
+}
+
+function viewSolved() {
+  const p = currentPlayer();
+  const l = state.last;
+  const rows = CLUES.map(([key, label]) => '<div><span class="muted">' + label + '</span><span>' + clueValue(p, key) + '</span></div>').join('');
+  return '<div class="top"><span class="muted">Frage ' + (state.idx + 1) + ' von ' + ROUNDS + '</span>' + themeToggle() + '</div>' +
+    '<div class="stack"><span class="lbl">' + (l.correct ? 'Richtig' : 'Lösung') + '</span><h2>' + esc(p.name) + '</h2>' +
+    '<p class="muted">' + (l.correct ? 'Du erhältst ' + l.pts + ' Punkte.' : 'Diese Frage bringt 0 Punkte.') + '</p></div>' +
+    '<div class="list">' + rows + '</div>' +
+    '<div class="spacer stack"><button class="btn" data-act="next">' + (state.idx + 1 >= ROUNDS ? 'Ergebnis anzeigen' : 'Nächste Frage') + '</button></div>';
+}
+
+function viewEnd() {
+  const max = ROUNDS * MAX_PER_Q;
+  const correct = state.results.filter(r => r.correct).length;
+  const rows = state.results.map((r, i) => '<div><span>' + (i + 1) + '. ' + esc(r.name) + '</span><span>' + r.pts + '</span></div>').join('');
+  return '<div class="top"><span class="lbl">Ergebnis</span>' + themeToggle() + '</div>' +
+    '<div class="stack" style="align-items:center;text-align:center;gap:8px;padding:16px 0 24px;border-bottom:1px solid var(--line)"><span class="muted">Gesamtpunkte</span>' +
+    '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:56px;line-height:1.1">' + state.score + '</span>' +
+    '<span class="muted">von maximal ' + max + ' Punkten · ' + correct + ' von ' + ROUNDS + ' richtig</span></div>' +
+    '<div class="list">' + rows + '</div>' +
+    '<div class="spacer stack"><button class="btn" data-act="start">Neue Runde</button><button class="btn-2" data-act="home">Zur Startseite</button></div>';
+}
+
+function render(keepFocus) {
+  const views = { start: viewStart, q: viewQuestion, solved: viewSolved, end: viewEnd };
+  document.getElementById('app').innerHTML = views[state.screen]();
+  document.documentElement.dataset.theme = state.theme;
+  if (keepFocus) { const i = document.getElementById('raten'); if (i) i.focus(); }
+  if (state.screen === 'q' && !state.revealed.__focused) { /* focus input on new question */ }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  switch (b.dataset.act) {
+    case 'start': startGame(); render(); break;
+    case 'home': state.screen = 'start'; render(); break;
+    case 'reveal': reveal(b.dataset.key); break;
+    case 'guess': guess(); break;
+    case 'giveup': giveUp(); break;
+    case 'next': next(); break;
+    case 'theme-light': state.theme = 'light'; render(); break;
+    case 'theme-dark': state.theme = 'dark'; render(); break;
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'raten') state.draft = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'raten') { e.preventDefault(); guess(); } });
+
+render();
+</script>
+</body>
+</html>
